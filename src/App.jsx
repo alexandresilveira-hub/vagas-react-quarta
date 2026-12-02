@@ -3,16 +3,18 @@ import Home from './pages/Home'
 import Login from './pages/Login'
 import Page404 from './pages/Page404'
 import VagaDetalhe from './pages/VagaDetalhe'
+import PublicarVaga from './pages/PublicarVaga'
 import './App.css'
 
 function App() {
-  
+
   return (
     <Routes>
       <Route index element={<Login />} />
       <Route path="/home" element={<Home />} />
       <Route path="*" element={<Page404 />} />
-      <Route path="/vaga/:id" element={<VagaDetalhe />}/>
+      <Route path="/vaga/:id" element={<VagaDetalhe />} />
+      <Route path="/publicar" element={<PublicarVaga />}/>
     </Routes>
   )
 }

@@ -1,85 +1,135 @@
-import vagaList from '../data/vagas.js'
+import { useState } from 'react';
+import vagaList from '../data/vagas.js';
 import VagaCard from './VagaCard.jsx';
 
-function Vagas (){
-    return(
-        <>
-        <main>
-            <div className="conteudo__header">
-                <h2>Últimas vagas</h2>
-                <span>7 vagas - atualizado agora</span>
-            </div>
+const opcoesModelo = ['Efetivo', 'Estágio', 'Meio período'];
+const opcoesArea = ['Engenharia', 'Design', 'Gestão'];
+const opcoesLocal = ['São Paulo', 'Santa Catarina', 'Rio de Janeiro'];
 
-            {
-                vagaList.map((vaga) => (
-                    <VagaCard
-                        id={vaga.id}
-                        key={vaga.id}
-                        empresa={vaga.empresa}
-                        cargo={vaga.cargo}
-                        salario={vaga.salario}
-                        modelo={vaga.modelo}
-                        publicada={vaga.publicada}
-                    />
-                ))
-            }
-           
+function Vagas() {
+  const [modelos, setModelos] = useState([]);
+  const [areas, setAreas] = useState([]);
+  const [localizacoes, setLocalizacoes] = useState([]);
+  const [atualizadoEm, setAtualizadoEm] = useState('agora');
 
-        
-        </main>
+  function atualizarLista() {
+    const hora = new Date().toLocaleTimeString('pt-BR');
+    setAtualizadoEm(`às ${hora}`);
+  }
 
-        <aside>
-            <div className="conteudo__header">
-                <h3>Filtros</h3>
-                <a id="btn-limpar" href="">Limpar</a>
-            </div>
+  function toggleFiltro(lista, setLista, valor) {
+    if (lista.includes(valor)) {
+      setLista(lista.filter((item) => item !== valor));
+    } else {
+      setLista([...lista, valor]);
+    }
+  }
 
-            <div className="alert"> 
-                Filtros Limpos! 
-            </div>
+  function limparFiltros(e) {
+    e.preventDefault();
+    setModelos([]);
+    setAreas([]);
+    setLocalizacoes([]);
+  }
 
-            <div className="conteudo__filter">
-                <p>Tipo de vaga</p>
+  const vagasFiltradas = vagaList.filter((vaga) => {
+    const bateModelo = modelos.length === 0 || modelos.includes(vaga.modelo);
+    const bateArea = areas.length === 0 || areas.includes(vaga.area);
+    const bateLocal = localizacoes.length === 0 || localizacoes.includes(vaga.localizacao);
+    return bateModelo && bateArea && bateLocal;
+  });
 
-                <label htmlFor="ck-efetivo">
-                    <input className='filtro' type="checkbox" name="ck-efetivo" id="ck-efetivo"/> Efetivo
-                </label>
-                <label htmlFor="ck-estagio">
-                    <input className='filtro' type="checkbox" name="ck-estagio" id="ck-estagio"/> Estágio
-                </label>
-                <label htmlFor="ck-meio">
-                    <input className='filtro' type="checkbox" name="ck-meio" id="ck-meio"/> Meio período
-                </label>
-            </div>
-            <div className="conteudo__filter">
-                <p>Área</p>
+  return (
+    <>
+      <main>
+        <div className="conteudo__header">
+          <h2>Últimas vagas</h2>
+          <div className="conteudo__meta">
+            <span>
+              {vagasFiltradas.length} {vagasFiltradas.length === 1 ? 'vaga' : 'vagas'} - atualizado {atualizadoEm}
+            </span>
+            <button type="button" className="btn-atualizar" onClick={atualizarLista}>
+              Atualizar
+            </button>
+          </div>
+        </div>
 
-                <label htmlFor="ck-engenharia">
-                    <input className='filtro' type="checkbox" name="ck-engenharia" id="ck-engenharia"/> Engenharia
-                </label>
-                <label htmlFor="ck-design">
-                    <input className='filtro' type="checkbox" name="ck-design" id="ck-design"/> Design
-                </label>
-                <label htmlFor="ck-gestao">
-                    <input className='filtro' type="checkbox" name="ck-gestao" id="ck-gestao"/> Gestão
-                </label>
-            </div>
-            <div className="conteudo__filter">
-                <p>Localização</p>
+        {vagasFiltradas.length === 0 ? (
+          <div className="empty-state">
+            <p>Nenhuma vaga encontrada</p>
+          </div>
+        ) : (
+          vagasFiltradas.map((vaga) => (
+            <VagaCard
+              id={vaga.id}
+              key={vaga.id}
+              empresa={vaga.empresa}
+              cargo={vaga.cargo}
+              salario={vaga.salario}
+              modelo={vaga.modelo}
+              area={vaga.area}
+              localizacao={vaga.localizacao}
+              publicada={vaga.publicada}
+            />
+          ))
+        )}
+      </main>
 
-                <label htmlFor="ck-sp">
-                    <input className='filtro' type="checkbox" name="ck-sp" id="ck-sp"/> São Paulo
-                </label>
-                <label htmlFor="ck-sc">
-                    <input className='filtro' type="checkbox" name="ck-sc" id="ck-sc"/> Santa Catarina
-                </label>
-                <label htmlFor="ck-rs">
-                    <input className='filtro' type="checkbox" name="ck-rs" id="ck-rs"/> Rio de Janeiro
-                </label>
-            </div>
-        </aside>
-      </>
-    )
+      <aside>
+        <div className="conteudo__header">
+          <h3>Filtros</h3>
+          <a id="btn-limpar" href="#" onClick={limparFiltros}>
+            Limpar
+          </a>
+        </div>
+
+        <div className="conteudo__filter">
+          <p>Tipo de vaga</p>
+          {opcoesModelo.map((opcao) => (
+            <label key={opcao}>
+              <input
+                className="filtro"
+                type="checkbox"
+                checked={modelos.includes(opcao)}
+                onChange={() => toggleFiltro(modelos, setModelos, opcao)}
+              />{' '}
+              {opcao}
+            </label>
+          ))}
+        </div>
+
+        <div className="conteudo__filter">
+          <p>Área</p>
+          {opcoesArea.map((opcao) => (
+            <label key={opcao}>
+              <input
+                className="filtro"
+                type="checkbox"
+                checked={areas.includes(opcao)}
+                onChange={() => toggleFiltro(areas, setAreas, opcao)}
+              />{' '}
+              {opcao}
+            </label>
+          ))}
+        </div>
+
+        <div className="conteudo__filter">
+          <p>Localização</p>
+          {opcoesLocal.map((opcao) => (
+            <label key={opcao}>
+              <input
+                className="filtro"
+                type="checkbox"
+                checked={localizacoes.includes(opcao)}
+                onChange={() => toggleFiltro(localizacoes, setLocalizacoes, opcao)}
+              />{' '}
+              {opcao}
+            </label>
+          ))}
+        </div>
+      </aside>
+    </>
+  );
 }
 
 export default Vagas;
